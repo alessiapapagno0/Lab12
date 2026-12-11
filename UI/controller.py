@@ -59,5 +59,36 @@ class Controller:
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    def handle_cammino_minimo(self, e):
+        #controllo gli errori
+        if self._model.G.number_of_nodes() == 0:
+            self._view.show_alert("Crea prima il grafo.")
+            return
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un valore valido.")
+            return
+#recupero la soluzione trovata
+        percorso = self._model.calcola_cammino_minimo_ricorsione(soglia)
+        self._view.lista_visualizzazione_3.controls.clear()
+
+        if len(percorso) == 0:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Nessun cammino minimo trovato"))
+
+        else:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Cammino minimo:"))
+#con questo ciclo for creo la stampa finale
+            for i in range(len(percorso)-1):
+                id1 = percorso[i]
+                id2 = percorso[i+1]
+                info1 = self._model.dao.get_info_magazzini_from_db(id1)
+                info2 = self._model.dao.get_info_magazzini_from_db(id2)
+                nome1 = info1[0][0]
+                citta1 = info1[0][1]
+                nome2 = info2[0][0]
+                citta2 = info2[0][1]
+                peso = self._model.G[id1][id2]["weight"]
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(f"[{id1}] {nome1} ({citta1}) --> [{id2}] {nome2} ({citta2}) [peso: {peso:.2f}]"))
+        self._view.page.update()
 
